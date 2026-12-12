@@ -1,0 +1,15 @@
+# Example of /etc/mci/projects.yml: which GitLab groups form which project.
+# A project = one network, one registry project, one memory quota per environment.
+# Every repo under a listed group belongs to that project automatically.
+allow_unlisted: false        # unlisted groups cannot deploy
+default_quota_memory: 4g
+
+projects:
+  acme:
+    namespaces: [acme-research]
+    quota_memory: 4g
+  # team-b:
+  #   namespaces:
+  #     - team-b/inventory/refactored-api
+  #     - inventory-legacy
+  #   quota_memory: 12g

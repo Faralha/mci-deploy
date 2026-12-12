@@ -1,0 +1,20 @@
+# Pipeline of the engine itself: run the unit tests on every push.
+# Installing on the server stays a manual step by DevOps (see README, "Install and release").
+test:
+  stage: test
+  image: python:3.13-slim          # same Python as the server (Debian 13)
+  tags: [mci-build]
+  script:
+    - pip install --quiet "PyYAML==6.0.2" "pytest==8.3.4"   # PyYAML version of Debian 13
+    - python -m pytest -q --junitxml=reports/junit.xml
+  artifacts:
+    when: always
+    reports:
+      junit: reports/junit.xml
+
+shellcheck:
+  stage: test
+  image: koalaman/shellcheck-alpine:v0.10.0
+  tags: [mci-build]
+  script:
+    - shellcheck install.sh

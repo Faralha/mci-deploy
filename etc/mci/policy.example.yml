@@ -1,0 +1,13 @@
+# Example of /etc/mci/policy.yml: rules for extra services that developers add in mci.yml
+allowed_registries:
+  - harbor.example.com
+# Docker Hub images (neo4j:5.26, redis:7.4) are rewritten to this registry proxy cache.
+# Set to null to refuse Docker Hub images entirely.
+dockerhub_proxy: harbor.example.com/dockerhub
+max_extra_services: 3
+max_memory_per_service: 4g
+max_cpus_per_service: 2
+max_volumes_per_service: 3
+# Resolvers a repo may set with `dns:` in mci.yml (app and its jobs). Needed when the server's DNS answers a
+# public name with 127.0.0.1 (split-horizon DNS). Default when this key is absent: Cloudflare and Google.
+allowed_dns: [1.1.1.1, 1.0.0.1, 8.8.8.8, 8.8.4.4]

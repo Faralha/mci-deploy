@@ -1,0 +1,11 @@
+#!/usr/bin/python3 -I
+# Installed as /usr/local/bin/mci-deploy (root:root 0755). The package lives in
+# /usr/local/lib/mci-deploy (root:root, not writable by anyone else), so sudo runs only
+# code DevOps installed. -I keeps PYTHONPATH and the current directory out of sys.path.
+import sys
+
+sys.path.insert(0, "/usr/local/lib/mci-deploy")
+
+from mci_deploy.cli import main  # noqa: E402
+
+sys.exit(main())

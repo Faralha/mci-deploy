@@ -1,0 +1,48 @@
+# Example of /etc/mci/config.yml, owned by the platform operators (root:root 0644).
+# install.sh copies it to /etc/mci/config.yml only when that file does not exist yet.
+domain: example.com
+gitlab_url: https://gitlab.example.com
+# Optional: CA bundle for a GitLab with a private/self-signed certificate. Remove to use the system store.
+gitlab_ca: /etc/mci/gitlab-ca.crt
+# GitLab Container Registry. Images: <registry>/<gitlab project path, lowercase>:<sha8>.
+# Pushed and pulled with each job's CI_JOB_TOKEN; no registry credentials are stored anywhere.
+registry: registry.example.com:5050
+state_dir: /srv/mci
+log_dir: /var/log/mci-deploy
+deployer_user: mci-deployer            # the CI deploy runner user; may not run bootstrap
+subnet_prefix: 26                      # one /26 (62 hosts) per project per environment
+health_timeout: 180                    # seconds a new version gets to answer its health path
+releases_kept: 10                      # per repo, for rollback
+
+environments:
+  staging:
+    refs: [staging]                    # only jobs on these branches may act on staging
+    host_prefix: "stage-"              # portal -> stage-portal.example.com
+    # apex_host: stage                 # host "@" -> stage.example.com (default: host_prefix without the trailing -)
+    tunnel: mci-staging
+    pool: 10.200.128.0/17
+  prod:
+    refs: [main]
+    host_prefix: ""
+    tunnel: mci-prod
+    pool: 10.200.0.0/17
+
+gateway_image: nginx:1.27-alpine
+cloudflared:
+  image: cloudflare/cloudflared:2026.10.4
+  bin: /usr/local/bin/cloudflared
+  dir: /etc/mci/cloudflared            # cert.pem + <tunnel>.json, root:root 0700
+
+defaults:
+  memory: 512m
+  cpus: 1.0
+  log_max_size: 10m
+  log_max_file: "5"
+
+# Project slugs (see projects.yml) that may serve the apex of the domain with `host: "@"` in mci.yml:
+# prod -> example.com, staging -> stage.example.com. Empty = nobody. The apex is one shared name, so grant it sparingly.
+apex_projects: []
+
+# Hosts that already have a DNS record (for example on an older tunnel) and may be
+# moved to the platform tunnel by the engine. Add a host here only when its repo is migrated.
+dns_takeover: []

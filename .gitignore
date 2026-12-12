@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+reports/
+# Real server state and credentials never belong here (cert.pem, tunnel credentials).
+cloudflared/
+*.pem

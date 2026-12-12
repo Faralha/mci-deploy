@@ -1,0 +1,28 @@
+# Runtime manifest for a sample web API (any language) deployed with mci-deploy.
+# Values that differ between staging and prod live in the CI/CD variable APP_ENV_FILE
+# (type File), scoped per environment.
+port: 8000
+health: /healthz               # answer 200 only when the app can serve, so a bad config never goes live
+
+routes:
+  - host: sample-api           # prod -> sample-api.example.com, staging -> stage-sample-api.example.com
+
+env:
+  # Database credentials as CI/CD variables of the project, scoped per environment.
+  DATABASE_URL: postgresql://${APP_DB_USER}:${APP_DB_PASSWORD}@${APP_DB_HOST}:${APP_DB_PORT}/${APP_DB_NAME}
+  FORWARDED_ALLOW_IPS: ${MCI_GATEWAY_IP}      # filled in by the engine
+
+secret_files:
+  JWT_PRIVATE_KEY: /run/secrets/jwt-private.pem   # CI/CD variable of type File
+
+resources:
+  memory: 512m
+
+# Extra service on the project network (image must pass policy.yml)
+services:
+  redis:
+    image: redis:7.4
+    memory: 256m
+
+jobs:
+  migrate: python -m app.migrate   # run with mci:ops:<env> MCI_OP=run MCI_JOB=migrate

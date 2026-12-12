@@ -1,0 +1,17 @@
+# Pipeline of a sample app: the shared component runs secret scan, lint, test, build,
+# deploy (staging from `staging`, prod from `main`, manual) and the ops buttons.
+include:
+  - component: $CI_SERVER_FQDN/devops/ci-templates/app@1
+    inputs:
+      stack: python
+      test_image: python:3.13-slim
+      test_command: pip install -r requirements.txt && pytest --junitxml=reports/junit.xml
+      test_services:
+        - name: postgres:17
+          alias: postgres
+
+# Extra settings for the component's test job (merged into it).
+mci:test:
+  variables:
+    POSTGRES_PASSWORD: test            # throwaway database that lives only for the job
+    DATABASE_URL: postgresql://postgres:test@postgres:5432/app_test
